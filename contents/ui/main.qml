@@ -1282,7 +1282,10 @@ PlasmoidItem {
 
         onPositionChanged: {
             var c = position.coordinate;
-            if (!c || !c.isValid)
+            // Qt's GeoClue 2 plugin can report one fix two or three times (when
+            // Start returns, on LocationUpdated, and again for update()): only
+            // the tier still waiting takes it.
+            if (!c || !c.isValid || _locationTier !== 1)
                 return;
             _geoclue2Timer.stop();
             _locationTier = 0;
@@ -1306,7 +1309,7 @@ PlasmoidItem {
 
         onPositionChanged: {
             var c = position.coordinate;
-            if (!c || !c.isValid)
+            if (!c || !c.isValid || _locationTier !== 2)
                 return;
             _genericSourceTimer.stop();
             _locationTier = 0;
@@ -4434,6 +4437,7 @@ PlasmoidItem {
         function onLatitudeChanged() {
             Dbg.log("Refresh", "setting changed: latitude → " + Plasmoid.configuration.latitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
+            root._updateHasSelectedTown();
             root.weatherAlerts = [];
             if (!root._batchingLocation)
                 refreshDebounce.restart();
@@ -4441,6 +4445,7 @@ PlasmoidItem {
         function onLongitudeChanged() {
             Dbg.log("Refresh", "setting changed: longitude → " + Plasmoid.configuration.longitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
+            root._updateHasSelectedTown();
             root.weatherAlerts = [];
             if (!root._batchingLocation)
                 refreshDebounce.restart();

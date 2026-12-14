@@ -1,0 +1,37 @@
+# id	kind	widget	true_lat	true_lon	tolerance_m	expect	what	variables
+B1a	geoclue	-	48.8656	2.3212	50	place	static file, Paris, accuracy 10 m	GEO_SOURCES=static STATIC_PLACE=48.8656_2.3212_35_10 WATCH=25 WHEREAMI=1
+B1b	geoclue	-	48.8656	2.3212	50	place	static file, Paris, accuracy 25000 m	GEO_SOURCES=static STATIC_PLACE=48.8656_2.3212_35_25000 WATCH=25
+B1c	geoclue	-	-35.3081	149.1245	50	place	static file, Canberra, accuracy 10 m	GEO_SOURCES=static STATIC_PLACE=-35.3081_149.1245_580_10 WATCH=25 WHEREAMI=1
+B1d	geoclue	-	-35.3081	149.1245	50	place	static file, Canberra, accuracy 25000 m	GEO_SOURCES=static STATIC_PLACE=-35.3081_149.1245_580_25000 WATCH=25
+B1e	geoclue	-	48.8656	2.3212	3000	place	static file, Paris, accuracy 10 m, client asks city level	GEO_SOURCES=static STATIC_PLACE=48.8656_2.3212_35_10 WATCH=25 LEVEL=4
+B2a	geoclue	-	48.8049	2.1204	50	place	NMEA socket, a fix at Versailles, HDOP 0.9	GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles.json WATCH=25 WHEREAMI=1
+B2b	geoclue	-	48.8049	2.1204	50	place	NMEA socket, a fix at Versailles, HDOP 7	GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles-hdop7.json WATCH=25
+B2c	geoclue	-	48.8656	2.3212	50	place	NMEA socket, moving from Versailles to Paris	GEO_SOURCES=nmea-socket PLAN=/rig/plans/move-versailles-paris.json WATCH=300 CASE_TIMEOUT=400
+B2d	geoclue	-	48.8656	2.3212	50	place	NMEA socket, fix lost for 30 s, regained at Paris	GEO_SOURCES=nmea-socket PLAN=/rig/plans/lost-regained.json WATCH=80
+B2e	geoclue	-	48.8049	2.1204	50	never-other	NMEA socket, 30 s of sentences with a bad checksum naming Canberra	GEO_SOURCES=nmea-socket PLAN=/rig/plans/badsum.json WATCH=80
+B3a	geoclue	-	48.8049	2.1204	50	place	network NMEA through Avahi (_nmea-0183._tcp), no TXT record	GEO_SOURCES=nmea-avahi PLAN=/rig/plans/fix-versailles.json WATCH=40
+B3b	geoclue	-	48.8049	2.1204	50	place	network NMEA through Avahi, TXT accuracy=exact	GEO_SOURCES=nmea-avahi PLAN=/rig/plans/fix-versailles.json AVAHI_TXT=accuracy=exact WATCH=40
+B4a	geoclue	-	-	-	-	none	control: no source enabled	GEO_SOURCES=none WATCH=25
+B4b	geoclue	-	48.8566	2.3522	50	place	control: GeoClue's IP source, answered by a stand-in (Paris, 25000 m)	GEO_SOURCES=ip STANDINS=/rig/standins/ip-paris.json WATCH=25
+B4c	geoclue	-	48.8049	2.1204	50	place	IP stand-in first, then an NMEA fix at Versailles after 90 s	GEO_SOURCES=ip+nmea-socket STANDINS=/rig/standins/ip-paris.json PLAN=/rig/plans/late-fix-versailles.json WATCH=130
+H1	geoclue	-	48.8049	2.1204	50	place	Qt Positioning's nmea plugin, nmea.source=socket://, a fix at Versailles	GEO_SOURCES=nmea-tcp PLAN=/rig/plans/fix-versailles.json WATCH=0 QML_PROBE=nmea_15_nmea.source_socket://127.0.0.1:10111
+H2	geoclue	-	48.8049	2.1204	50	place	Qt Positioning's nmea plugin, nmea.source=file:// (simulation)	GEO_SOURCES=nmea-file PLAN=/rig/plans/fix-versailles.json WATCH=0 QML_PROBE=nmea_15_nmea.source_file:///run/ww796/plan.nmea
+H3	geoclue	-	48.8656	2.3212	50	place	an unnamed PositionSource (the widget's tier 2): which plugin Qt picks, GeoClue at Paris, NMEA on TCP at Versailles	GEO_SOURCES=static+nmea-tcp STATIC_PLACE=48.8656_2.3212_35_10 PLAN=/rig/plans/fix-versailles.json WATCH=0 QML_PROBE=default_15
+H4	geoclue	-	48.8049	2.1204	50	place	what a QML program reads from the geoclue2 plugin for an NMEA fix (horizontalAccuracy)	GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles.json WATCH=0 QML_PROBE=geoclue2_15
+H5	geoclue	-	48.8566	2.3522	50	place	what a QML program reads from the geoclue2 plugin for an IP answer (horizontalAccuracy)	GEO_SOURCES=ip STANDINS=/rig/standins/ip-paris.json WATCH=0 QML_PROBE=geoclue2_15
+H6	geoclue	-	-	-	-	none	an unnamed PositionSource on a system without the geoclue2 plugin, NMEA on TCP: does it reach the nmea plugin?	GEO_SOURCES=nmea-tcp PLAN=/rig/plans/fix-versailles.json NO_QT_GEOCLUE2=1 WATCH=0 QML_PROBE=default_15
+H7	geoclue	-	48.8656	2.3212	50	place	the geoclue2 plugin made active and asked for one update at once, as the widget does: how many positions for one fix	GEO_SOURCES=static STATIC_PLACE=48.8656_2.3212_35_10 WATCH=0 QML_PROBE=geoclue2_15_update
+C1	widget	both	48.8656	2.3212	50	place	tier 1, the static file at Paris (10 m)	GEO_SOURCES=static STATIC_PLACE=48.8656_2.3212_35_10 STANDINS=/rig/standins/places.json PROBE_SECONDS=40 SHOT_AT=20
+C2	widget	both	-35.3081	149.1245	50	place	tier 1, the static file at Canberra (10 m)	GEO_SOURCES=static STATIC_PLACE=-35.3081_149.1245_580_10 STANDINS=/rig/standins/places.json PROBE_SECONDS=40 SHOT_AT=20
+C3	widget	both	48.8049	2.1204	50	place	tier 1, NMEA through GeoClue's socket, a fix at Versailles	GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles.json STANDINS=/rig/standins/places.json PROBE_SECONDS=40 SHOT_AT=20
+C4	widget	both	48.8049	2.1204	50	place	tier 1, network NMEA through Avahi, a fix at Versailles	GEO_SOURCES=nmea-avahi PLAN=/rig/plans/fix-versailles.json STANDINS=/rig/standins/places.json PROBE_SECONDS=40 SHOT_AT=20
+C5	widget	both	48.8566	2.3522	50	place	tier 1, GeoClue's IP source (stand-in: Paris, 25000 m)	GEO_SOURCES=ip STANDINS=/rig/standins/ip-paris.json PROBE_SECONDS=40 SHOT_AT=20
+C6	widget	both	48.8566	2.3522	50	place	GeoClue not installed (no D-Bus service): tiers 2 and 3, ipwho.is stand-in at Paris	GEO=absent STANDINS=/rig/standins/ipwho-paris.json PROBE_SECONDS=45 SHOT_AT=30
+C7	widget	both	48.8566	2.3522	50	place	GeoClue refuses Plasma by configuration: tiers 2 and 3	GEO=refused STANDINS=/rig/standins/ipwho-paris.json PROBE_SECONDS=45 SHOT_AT=30
+C8	widget	both	48.8566	2.3522	50	place	no location agent in the session: tiers 2 and 3	GEO=noagent STANDINS=/rig/standins/ipwho-paris.json PROBE_SECONDS=60 SHOT_AT=40
+C9	widget	both	48.8566	2.3522	50	place	GeoClue with no source enabled: tiers 2 and 3	GEO_SOURCES=none STANDINS=/rig/standins/ipwho-paris.json PROBE_SECONDS=45 SHOT_AT=30
+C10	widget	both	48.8656	2.3212	50	place	a position that moves while the widget runs (Versailles, then to Paris from 150 s to 270 s)	GEO_SOURCES=nmea-socket PLAN=/rig/plans/move-versailles-paris.json STANDINS=/rig/standins/places.json PROBE_SECONDS=400 SHOT_AT=60,380 CASE_TIMEOUT=560
+C11	widget	both	48.8049	2.1204	50	place	the author's question: IP stand-in first (Paris, 25000 m), an NMEA fix at Versailles from 90 s	GEO_SOURCES=ip+nmea-socket STANDINS=/rig/standins/ip-paris.json PLAN=/rig/plans/late-fix-versailles.json PROBE_SECONDS=400 SHOT_AT=60,380 CASE_TIMEOUT=560
+C12	widget	both	48.8566	2.3522	50	place	no Qt geoclue2 plugin, NMEA on TCP: tier 2 cannot be given a source; tier 3	GEO_SOURCES=nmea-tcp PLAN=/rig/plans/fix-versailles.json NO_QT_GEOCLUE2=1 STANDINS=/rig/standins/ipwho-paris.json PROBE_SECONDS=45 SHOT_AT=30
+C13	widget	both	48.8049	2.1204	50	place	tier 1 fix at Versailles, the reverse lookup refused (403, as Nominatim answered the live row)	GEO_SOURCES=nmea-socket PLAN=/rig/plans/fix-versailles.json STANDINS=/rig/standins/nominatim-refuses.json PROBE_SECONDS=40 SHOT_AT=20
+C14	widget	both	-41.2865	174.7762	50	place	tier 1, the static file at Wellington, a place the lookup knows no name for ("Unable to geocode")	GEO_SOURCES=static STATIC_PLACE=-41.2865_174.7762_20_10 STANDINS=/rig/standins/places.json PROBE_SECONDS=40 SHOT_AT=20
