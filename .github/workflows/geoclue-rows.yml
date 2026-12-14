@@ -1,0 +1,48 @@
+# The GeoClue rows of scripts/tests/location (B and H: GeoClue and Qt Positioning, no Plasma session) on a hosted
+# runner. GeoClue, Avahi and Qt Positioning come from Debian testing; the rig scripts from Sparky-OS/sparky-stereo-os.
+# Every row container runs with --network none; the location services are answered by the rig's stand-in.
+name: GeoClue rows
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "contents/ui/main.qml"
+      - "scripts/tests/location/**"
+
+permissions:
+  contents: read
+
+jobs:
+  geoclue-rows:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: Sparky-OS/sparky-stereo-os
+          path: rig-source
+      - name: Rig image (Debian testing with GeoClue, Avahi and Qt Positioning)
+        run: |
+          docker pull --platform linux/amd64 debian:testing
+          docker run --name rig-mk --ulimit core=1 debian:testing sh -c '
+            set -e
+            export DEBIAN_FRONTEND=noninteractive
+            apt-get -y update
+            apt-get -y --no-install-recommends install geoclue-2.0 geoclue-2-demo avahi-daemon avahi-utils \
+              python3 python3-gi gir1.2-glib-2.0 libqt6positioning6-plugins qml6-module-qtpositioning \
+              qml-qt6 iproute2 openssl procps dbus-daemon dbus-bin ca-certificates
+            useradd -m -u 1000 -s /bin/bash person || true'
+          docker commit -c 'CMD ["/bin/bash"]' rig-mk geoclue-rows:ci
+          docker rm rig-mk
+      - name: Rows
+        run: |
+          RIG=$PWD/rig-source/skills/stereo-proof-rig/scripts IMAGE=geoclue-rows:ci OUT=$PWD/results ONLY='^(B|H)' \
+            bash scripts/tests/location/run-all.sh
+          cat results/RESULTS.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: geoclue-rows
+          path: results
