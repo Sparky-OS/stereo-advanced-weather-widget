@@ -4437,6 +4437,7 @@ PlasmoidItem {
         function onLatitudeChanged() {
             Dbg.log("Refresh", "setting changed: latitude → " + Plasmoid.configuration.latitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
+            root._updateHasSelectedTown();
             root.weatherAlerts = [];
             if (!root._batchingLocation)
                 refreshDebounce.restart();
@@ -4444,6 +4445,7 @@ PlasmoidItem {
         function onLongitudeChanged() {
             Dbg.log("Refresh", "setting changed: longitude → " + Plasmoid.configuration.longitude + (root._batchingLocation ? " (batched)" : " → refresh scheduled"));
             root._pendingRainWindowRefresh = true;
+            root._updateHasSelectedTown();
             root.weatherAlerts = [];
             if (!root._batchingLocation)
                 refreshDebounce.restart();
